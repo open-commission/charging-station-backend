@@ -1,9 +1,8 @@
-package `fun`.nebulacoding.handler
+package `fun`.nebulacoding.router
 
 import `fun`.nebulacoding.schema.ExposedUser
 import `fun`.nebulacoding.schema.UserService
 import io.ktor.http.HttpStatusCode
-import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route

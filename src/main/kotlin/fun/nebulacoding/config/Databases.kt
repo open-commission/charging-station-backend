@@ -1,12 +1,8 @@
 package `fun`.nebulacoding.config
 
-import `fun`.nebulacoding.handler.userRoutes
-import `fun`.nebulacoding.schema.ExposedUser
+import `fun`.nebulacoding.router.userRoutes
 import `fun`.nebulacoding.schema.UserService
-import io.ktor.http.*
 import io.ktor.server.application.*
-import io.ktor.server.request.*
-import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import org.jetbrains.exposed.sql.Database
 
