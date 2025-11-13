@@ -1,7 +1,6 @@
 package `fun`.nebulacoding.config
 
-import `fun`.nebulacoding.router.chargingStationRoutes
-import `fun`.nebulacoding.schema.ChargingStationService
+import `fun`.nebulacoding.router.*
 import io.ktor.http.*
 import io.ktor.resources.*
 import io.ktor.server.application.*
@@ -24,27 +23,16 @@ fun Application.configureRouting() {
         }
     }
     
-    // Initialize database service
-    val database = environment.config.property("storage.jdbc.url").getString()
-    val driver = environment.config.property("storage.jdbc.driver").getString()
-    val user = environment.config.property("storage.jdbc.user").getString()
-    val password = environment.config.property("storage.jdbc.password").getString()
-    
-    val db = Database.connect(
-        url = database,
-        driver = driver,
-        user = user,
-        password = password
-    )
-    
-    val chargingStationService = ChargingStationService(db)
-    
     routing {
         get("/") {
             call.respondText("Hello World!")
         }
         
         // Mount all charging station related routes
-        chargingStationRoutes(chargingStationService)
+        chargingStationRoutes()
+        chargingSessionRoutes()
+        rfidCardRoutes()
+        userRoutes()
+        paymentRoutes()
     }
 }
