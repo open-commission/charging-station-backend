@@ -31,8 +31,10 @@ fun Application.configureRouting() {
         // Mount all charging station related routes
         chargingStationRoutes()
         chargingSessionRoutes()
-        rfidCardRoutes()
         userRoutes()
         paymentRoutes()
+        authRoutes()
+        alarmConfigRoutes()
+        alarmRecordRoutes()
     }
 }

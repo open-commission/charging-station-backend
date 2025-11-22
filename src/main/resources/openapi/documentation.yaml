@@ -225,128 +225,6 @@ paths:
         "400":
           description: "无效的充电桩ID"
           
-  /cards:
-    get:
-      summary: "获取所有RFID卡"
-      description: "返回系统中的所有RFID卡信息"
-      responses:
-        "200":
-          description: "成功返回RFID卡列表"
-          content:
-            application/json:
-              schema:
-                type: "array"
-                items:
-                  $ref: "#/components/schemas/RFIDCard"
-        "500":
-          description: "服务器内部错误"
-          
-    post:
-      summary: "创建新的RFID卡"
-      description: "添加一张新的RFID卡到系统中"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RFIDCard"
-      responses:
-        "201":
-          description: "RFID卡创建成功"
-          content:
-            application/json:
-              schema:
-                type: "object"
-                properties:
-                  id:
-                    type: "integer"
-        "400":
-          description: "请求数据无效"
-          
-  /cards/{id}:
-    get:
-      summary: "根据ID获取RFID卡信息"
-      description: "通过RFID卡ID获取特定卡片的详细信息"
-      parameters:
-        - name: "id"
-          in: "path"
-          required: true
-          schema:
-            type: "integer"
-      responses:
-        "200":
-          description: "成功返回RFID卡信息"
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RFIDCard"
-        "400":
-          description: "无效的ID"
-        "404":
-          description: "RFID卡未找到"
-          
-    put:
-      summary: "更新RFID卡信息"
-      description: "根据RFID卡ID更新卡片的信息"
-      parameters:
-        - name: "id"
-          in: "path"
-          required: true
-          schema:
-            type: "integer"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RFIDCard"
-      responses:
-        "200":
-          description: "RFID卡更新成功"
-        "400":
-          description: "无效的数据或ID"
-        "404":
-          description: "RFID卡未找到"
-        
-    delete:
-      summary: "删除RFID卡"
-      description: "根据RFID卡ID删除指定的卡片"
-      parameters:
-        - name: "id"
-          in: "path"
-          required: true
-          schema:
-            type: "integer"
-      responses:
-        "200":
-          description: "RFID卡删除成功"
-        "400":
-          description: "无效的ID"
-        "404":
-          description: "RFID卡未找到"
-          
-  /cards/number/{cardNumber}:
-    get:
-      summary: "根据卡号获取RFID卡信息"
-      description: "通过RFID卡号获取特定卡片的详细信息"
-      parameters:
-        - name: "cardNumber"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-      responses:
-        "200":
-          description: "成功返回RFID卡信息"
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RFIDCard"
-        "400":
-          description: "无效的卡号"
-        "404":
-          description: "RFID卡未找到"
-          
   /users:
     get:
       summary: "获取所有用户"
@@ -551,6 +429,64 @@ paths:
         "400":
           description: "无效的用户ID"
 
+  /auth/register:
+    post:
+      summary: "用户注册"
+      description: "注册新用户到系统中"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: "用户注册成功"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  code:
+                    type: "integer"
+                    example: 201
+                  msg:
+                    type: "string"
+                    example: "User registered successfully"
+                  data:
+                    type: "object"
+                    properties:
+                      id:
+                        type: "integer"
+        "400":
+          description: "请求数据无效"
+        "409":
+          description: "用户名已存在"
+        "500":
+          description: "服务器内部错误"
+          
+  /auth/login:
+    post:
+      summary: "用户登录"
+      description: "已注册用户登录系统"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: "登录成功"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: "用户名或密码错误"
+        "500":
+          description: "服务器内部错误"
+
 components:
   schemas:
     ChargingStation:
@@ -579,11 +515,9 @@ components:
         power:
           type: "number"
           format: "double"
-        temperature:
+        smokeConcentration:
           type: "number"
           format: "double"
-        isFireDetected:
-          type: "boolean"
         createdAt:
           type: "string"
           format: "date-time"
@@ -600,9 +534,6 @@ components:
           type: "integer"
         userId:
           type: "integer"
-        rfidCardId:
-          type: "integer"
-          nullable: true
         startTime:
           type: "string"
           format: "date-time"
@@ -631,27 +562,6 @@ components:
           type: "string"
           format: "date-time"
           
-    RFIDCard:
-      type: "object"
-      properties:
-        id:
-          type: "integer"
-        cardNumber:
-          type: "string"
-        userId:
-          type: "integer"
-        balance:
-          type: "number"
-          format: "double"
-        isActive:
-          type: "boolean"
-        createdAt:
-          type: "string"
-          format: "date-time"
-        updatedAt:
-          type: "string"
-          format: "date-time"
-          
     User:
       type: "object"
       properties:
@@ -659,6 +569,9 @@ components:
           type: "integer"
         username:
           type: "string"
+        password:
+          type: "string"
+          description: "密码"
         email:
           type: "string"
         phone:
@@ -699,3 +612,327 @@ components:
         createdAt:
           type: "string"
           format: "date-time"
+          
+    LoginRequest:
+      type: "object"
+      properties:
+        username:
+          type: "string"
+          description: "用户名"
+        password:
+          type: "string"
+          description: "密码"
+      required:
+        - username
+        - password
+        
+    RegisterRequest:
+      type: "object"
+      properties:
+        username:
+          type: "string"
+          description: "用户名"
+        password:
+          type: "string"
+          description: "密码"
+        email:
+          type: "string"
+          description: "邮箱"
+        phone:
+          type: "string"
+          description: "电话"
+        fullName:
+          type: "string"
+          description: "姓名"
+      required:
+        - username
+        - password
+        - email
+        - phone
+        - fullName
+        
+    LoginResponse:
+      type: "object"
+      properties:
+        token:
+          type: "string"
+          description: "认证令牌"
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - token
+        - user
+        
+    AlarmConfig:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        chargingStationId:
+          type: "integer"
+        field:
+          type: "string"
+          enum:
+            - "VOLTAGE"
+            - "CURRENT"
+            - "POWER"
+            - "SMOKE_CONCENTRATION"
+        condition:
+          type: "string"
+          enum:
+            - "GREATER_THAN"
+            - "LESS_THAN"
+            - "EQUALS"
+        threshold:
+          type: "number"
+          format: "double"
+        isEnabled:
+          type: "boolean"
+        createdAt:
+          type: "string"
+          format: "date-time"
+        updatedAt:
+          type: "string"
+          format: "date-time"
+          
+    AlarmRecord:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        alarmConfigId:
+          type: "integer"
+        chargingStationId:
+          type: "integer"
+        field:
+          type: "string"
+          enum:
+            - "VOLTAGE"
+            - "CURRENT"
+            - "POWER"
+            - "SMOKE_CONCENTRATION"
+        threshold:
+          type: "number"
+          format: "double"
+        detectedValue:
+          type: "number"
+          format: "double"
+        alarmTime:
+          type: "string"
+          format: "date-time"
+        status:
+          type: "string"
+          enum:
+            - "PENDING"
+            - "PROCESSED"
+            - "IGNORED"
+        processedTime:
+          type: "string"
+          format: "date-time"
+          nullable: true
+        processResult:
+          type: "string"
+          nullable: true
+        createdAt:
+          type: "string"
+          format: "date-time"
+
+  /alarm-configs:
+    get:
+      summary: "获取所有报警配置"
+      description: "返回系统中的所有报警配置信息"
+      responses:
+        "200":
+          description: "成功返回报警配置列表"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/AlarmConfig"
+        "500":
+          description: "服务器内部错误"
+          
+    post:
+      summary: "创建新的报警配置"
+      description: "添加一个新的报警配置到系统中"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlarmConfig"
+      responses:
+        "201":
+          description: "报警配置创建成功"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  id:
+                    type: "integer"
+        "400":
+          description: "请求数据无效"
+          
+  /alarm-configs/{id}:
+    get:
+      summary: "根据ID获取报警配置信息"
+      description: "通过报警配置ID获取特定配置的详细信息"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      responses:
+        "200":
+          description: "成功返回报警配置信息"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlarmConfig"
+        "400":
+          description: "无效的ID"
+        "404":
+          description: "报警配置未找到"
+          
+    put:
+      summary: "更新报警配置信息"
+      description: "根据报警配置ID更新配置的信息"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlarmConfig"
+      responses:
+        "200":
+          description: "报警配置更新成功"
+        "400":
+          description: "无效的数据或ID"
+        "404":
+          description: "报警配置未找到"
+        
+    delete:
+      summary: "删除报警配置"
+      description: "根据报警配置ID删除指定的配置"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      responses:
+        "200":
+          description: "报警配置删除成功"
+        "400":
+          description: "无效的ID"
+        "404":
+          description: "报警配置未找到"
+          
+  /alarm-records:
+    get:
+      summary: "获取所有报警记录"
+      description: "返回系统中的所有报警记录信息"
+      responses:
+        "200":
+          description: "成功返回报警记录列表"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/AlarmRecord"
+        "500":
+          description: "服务器内部错误"
+          
+    post:
+      summary: "创建新的报警记录"
+      description: "添加一条新的报警记录到系统中"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlarmRecord"
+      responses:
+        "201":
+          description: "报警记录创建成功"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  id:
+                    type: "integer"
+        "400":
+          description: "请求数据无效"
+          
+  /alarm-records/{id}:
+    get:
+      summary: "根据ID获取报警记录信息"
+      description: "通过报警记录ID获取特定记录的详细信息"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      responses:
+        "200":
+          description: "成功返回报警记录信息"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlarmRecord"
+        "400":
+          description: "无效的ID"
+        "404":
+          description: "报警记录未找到"
+          
+    put:
+      summary: "更新报警记录信息"
+      description: "根据报警记录ID更新记录的信息（处理报警）"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlarmRecord"
+      responses:
+        "200":
+          description: "报警记录更新成功"
+        "400":
+          description: "无效的数据或ID"
+        "404":
+          description: "报警记录未找到"
+        
+    delete:
+      summary: "删除报警记录"
+      description: "根据报警记录ID删除指定的记录"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      responses:
+        "200":
+          description: "报警记录删除成功"
+        "400":
+          description: "无效的ID"
+        "404":
+          description: "报警记录未找到"

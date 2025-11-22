@@ -10,17 +10,16 @@ import org.jetbrains.exposed.sql.transactions.experimental.newSuspendedTransacti
 
 @Serializable
 data class ChargingStation(
-    val id: Int? = null,
-    val name: String,
-    val location: String,
-    val status: ChargingStationStatus,
-    val voltage: Double,
-    val current: Double,
-    val power: Double,
-    val temperature: Double,
-    val isFireDetected: Boolean = false,
-    val createdAt: LocalDateTime = TimeUtil.getCurrentTime(),
-    val updatedAt: LocalDateTime = TimeUtil.getCurrentTime()
+    val id: Int? = null, // 充电桩ID
+    val name: String, // 充电桩名称
+    val location: String, // 充电桩位置
+    val status: ChargingStationStatus, // 充电桩状态
+    val voltage: Double, // 电压
+    val current: Double, // 电流
+    val power: Double, // 功率
+    val smokeConcentration: Double, // 烟雾浓度
+    val createdAt: LocalDateTime = TimeUtil.getCurrentTime(), // 创建时间
+    val updatedAt: LocalDateTime = TimeUtil.getCurrentTime() // 更新时间
 )
 
 enum class ChargingStationStatus {
@@ -32,17 +31,16 @@ enum class ChargingStationStatus {
 }
 
 object ChargingStations : Table() {
-    val id = integer("id").autoIncrement()
-    val name = varchar("name", length = 100)
-    val location = varchar("location", length = 200)
-    val status = varchar("status", length = 20)
-    val voltage = double("voltage")
-    val current = double("current")
-    val power = double("power")
-    val temperature = double("temperature")
-    val isFireDetected = bool("is_fire_detected").default(false)
-    val createdAt = datetime("created_at")
-    val updatedAt = datetime("updated_at")
+    val id = integer("id").autoIncrement() // 充电桩ID
+    val name = varchar("name", length = 100) // 充电桩名称
+    val location = varchar("location", length = 200) // 充电桩位置
+    val status = varchar("status", length = 20) // 充电桩状态
+    val voltage = double("voltage") // 电压
+    val current = double("current") // 电流
+    val power = double("power") // 功率
+    val smokeConcentration = double("smoke_concentration") // 烟雾浓度
+    val createdAt = datetime("created_at") // 创建时间
+    val updatedAt = datetime("updated_at") // 更新时间
 
     override val primaryKey = PrimaryKey(id)
 }

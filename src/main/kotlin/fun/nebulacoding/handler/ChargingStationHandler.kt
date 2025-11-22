@@ -3,8 +3,8 @@ package `fun`.nebulacoding.handler
 import `fun`.nebulacoding.schema.ChargingStation
 import `fun`.nebulacoding.schema.ChargingStationStatus
 import `fun`.nebulacoding.schema.ChargingStations
+import `fun`.nebulacoding.util.ResponseUtil
 import `fun`.nebulacoding.util.TimeUtil
-import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
@@ -25,17 +25,16 @@ suspend fun getAllChargingStations(call: ApplicationCall) {
                     voltage = row[ChargingStations.voltage],
                     current = row[ChargingStations.current],
                     power = row[ChargingStations.power],
-                    temperature = row[ChargingStations.temperature],
-                    isFireDetected = row[ChargingStations.isFireDetected],
+                    smokeConcentration = row[ChargingStations.smokeConcentration],
                     createdAt = row[ChargingStations.createdAt],
                     updatedAt = row[ChargingStations.updatedAt]
                 )
             }
         }
-        call.respond(HttpStatusCode.OK, stations)
+        call.respond(ResponseUtil.success(stations))
     } catch (e: Exception) {
         e.printStackTrace()
-        call.respond(HttpStatusCode.InternalServerError, mapOf("error" to "Failed to retrieve charging stations"))
+        call.respond(ResponseUtil.error<String>(500, "Failed to retrieve charging stations"))
     }
 }
 
@@ -51,16 +50,15 @@ suspend fun createChargingStation(call: ApplicationCall) {
                 it[voltage] = station.voltage
                 it[current] = station.current
                 it[power] = station.power
-                it[temperature] = station.temperature
-                it[isFireDetected] = station.isFireDetected
+                it[smokeConcentration] = station.smokeConcentration
                 it[createdAt] = station.createdAt
                 it[updatedAt] = station.updatedAt
             }[ChargingStations.id]
         }
-        call.respond(HttpStatusCode.Created, mapOf("id" to id))
+        call.respond(ResponseUtil.created(mapOf("id" to id)))
     } catch (e: Exception) {
         e.printStackTrace()
-        call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid charging station data"))
+        call.respond(ResponseUtil.badRequest<String>("Invalid charging station data"))
     }
 }
 
@@ -68,29 +66,30 @@ suspend fun createChargingStation(call: ApplicationCall) {
 suspend fun getChargingStationById(call: ApplicationCall) {
     try {
         val id = call.parameters["id"]?.toInt() ?: throw IllegalArgumentException("Invalid ID")
-        val station = ChargingStations.selectAll().where { ChargingStations.id eq id }.map { row ->
-            ChargingStation(
-                id = row[ChargingStations.id],
-                name = row[ChargingStations.name],
-                location = row[ChargingStations.location],
-                status = ChargingStationStatus.valueOf(row[ChargingStations.status]),
-                voltage = row[ChargingStations.voltage],
-                current = row[ChargingStations.current],
-                power = row[ChargingStations.power],
-                temperature = row[ChargingStations.temperature],
-                isFireDetected = row[ChargingStations.isFireDetected],
-                createdAt = row[ChargingStations.createdAt],
-                updatedAt = row[ChargingStations.updatedAt]
-            )
-        }.singleOrNull()
+        val station = transaction {
+            ChargingStations.selectAll().where { ChargingStations.id eq id }.map { row ->
+                ChargingStation(
+                    id = row[ChargingStations.id],
+                    name = row[ChargingStations.name],
+                    location = row[ChargingStations.location],
+                    status = ChargingStationStatus.valueOf(row[ChargingStations.status]),
+                    voltage = row[ChargingStations.voltage],
+                    current = row[ChargingStations.current],
+                    power = row[ChargingStations.power],
+                    smokeConcentration = row[ChargingStations.smokeConcentration],
+                    createdAt = row[ChargingStations.createdAt],
+                    updatedAt = row[ChargingStations.updatedAt]
+                )
+            }.singleOrNull()
+        }
 
         if (station != null) {
-            call.respond(HttpStatusCode.OK, station)
+            call.respond(ResponseUtil.success(station))
         } else {
-            call.respond(HttpStatusCode.NotFound, mapOf("error" to "Charging station not found"))
+            call.respond(ResponseUtil.notFound<String>("Charging station not found"))
         }
     } catch (e: Exception) {
-        call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid ID"))
+        call.respond(ResponseUtil.badRequest<String>("Invalid ID"))
     }
 }
 
@@ -99,25 +98,27 @@ suspend fun updateChargingStation(call: ApplicationCall) {
     try {
         val id = call.parameters["id"]?.toInt() ?: throw IllegalArgumentException("Invalid ID")
         val station = call.receive<ChargingStation>()
-        val updated = ChargingStations.update({ ChargingStations.id eq id }) {
-            it[name] = station.name
-            it[location] = station.location
-            it[status] = station.status.name
-            it[voltage] = station.voltage
-            it[current] = station.current
-            it[power] = station.power
-            it[temperature] = station.temperature
-            it[isFireDetected] = station.isFireDetected
-            it[updatedAt] = TimeUtil.getCurrentTime()
-        } > 0
+        val updated = transaction {
+            ChargingStations.update({ ChargingStations.id eq id }) {
+                it[name] = station.name
+                it[location] = station.location
+                it[status] = station.status.name
+                it[voltage] = station.voltage
+                it[current] = station.current
+                it[power] = station.power
+                it[smokeConcentration] = station.smokeConcentration
+                it[updatedAt] = TimeUtil.getCurrentTime()
+            } > 0
+        }
 
         if (updated) {
-            call.respond(HttpStatusCode.OK, mapOf("message" to "Charging station updated successfully"))
+            call.respond(ResponseUtil.success<Map<String,Any>>(mapOf("message" to "Charging station updated successfully")))
         } else {
-            call.respond(HttpStatusCode.NotFound, mapOf("error" to "Charging station not found"))
+            call.respond(ResponseUtil.notFound<String>("Charging station not found"))
         }
     } catch (e: Exception) {
-        call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid data or ID"))
+        e.printStackTrace()
+        call.respond(ResponseUtil.badRequest<String>("Invalid data or ID"))
     }
 }
 
@@ -125,14 +126,16 @@ suspend fun updateChargingStation(call: ApplicationCall) {
 suspend fun deleteChargingStation(call: ApplicationCall) {
     try {
         val id = call.parameters["id"]?.toInt() ?: throw IllegalArgumentException("Invalid ID")
-        val deleted = ChargingStations.deleteWhere { ChargingStations.id.eq(id) } > 0
+        val deleted = transaction {
+            ChargingStations.deleteWhere { ChargingStations.id.eq(id) } > 0
+        }
 
         if (deleted) {
-            call.respond(HttpStatusCode.OK, mapOf("message" to "Charging station deleted successfully"))
+            call.respond(ResponseUtil.success<Map<String,Any>>(mapOf("message" to "Charging station deleted successfully")))
         } else {
-            call.respond(HttpStatusCode.NotFound, mapOf("error" to "Charging station not found"))
+            call.respond(ResponseUtil.notFound<String>("Charging station not found"))
         }
     } catch (e: Exception) {
-        call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid ID"))
+        call.respond(ResponseUtil.badRequest<String>("Invalid ID"))
     }
 }

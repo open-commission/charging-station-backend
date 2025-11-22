@@ -8,13 +8,13 @@ import org.jetbrains.exposed.sql.kotlin.datetime.datetime
 
 @Serializable
 data class PaymentRecord(
-    val id: Int? = null,
-    val userId: Int,
-    val sessionId: Int? = null,
-    val amount: Double,
-    val type: PaymentType,
-    val description: String,
-    val createdAt: LocalDateTime = TimeUtil.getCurrentTime()
+    val id: Int? = null, // 支付记录ID
+    val userId: Int, // 用户ID
+    val sessionId: Int? = null, // 会话ID
+    val amount: Double, // 金额
+    val type: PaymentType, // 类型
+    val description: String, // 描述
+    val createdAt: LocalDateTime = TimeUtil.getCurrentTime() // 创建时间
 )
 
 enum class PaymentType {
@@ -24,13 +24,13 @@ enum class PaymentType {
 }
 
 object PaymentRecords : Table() {
-    val id = integer("id").autoIncrement()
-    val userId = integer("user_id")
-    val sessionId = integer("session_id").nullable()
-    val amount = double("amount")
-    val type = varchar("type", length = 20)
-    val description = varchar("description", length = 200)
-    val createdAt = datetime("created_at")
+    val id = integer("id").autoIncrement() // 支付记录ID
+    val userId = integer("user_id") // 用户ID
+    val sessionId = integer("session_id").nullable() // 会话ID
+    val amount = double("amount") // 金额
+    val type = varchar("type", length = 20) // 类型
+    val description = varchar("description", length = 200) // 描述
+    val createdAt = datetime("created_at") // 创建时间
     
     override val primaryKey = PrimaryKey(id)
 }

@@ -1,9 +1,10 @@
 package `fun`.nebulacoding.config
 
+import `fun`.nebulacoding.schema.AlarmConfigs
+import `fun`.nebulacoding.schema.AlarmRecords
 import `fun`.nebulacoding.schema.ChargingSessions
 import `fun`.nebulacoding.schema.ChargingStations
 import `fun`.nebulacoding.schema.PaymentRecords
-import `fun`.nebulacoding.schema.RFIDCards
 import `fun`.nebulacoding.schema.Users
 import io.ktor.server.application.*
 import org.jetbrains.exposed.sql.Database
@@ -29,8 +30,9 @@ fun Application.configureDatabases() {
             ChargingStations,
             ChargingSessions,
             PaymentRecords,
-            RFIDCards,
-            Users
+            Users,
+            AlarmConfigs,
+            AlarmRecords
         )
 
         println("✅ 数据库已连接并检查完成，缺失的表已自动创建。")

@@ -8,17 +8,16 @@ import org.jetbrains.exposed.sql.kotlin.datetime.datetime
 
 @Serializable
 data class ChargingSession(
-    val id: Int? = null,
-    val stationId: Int,
-    val userId: Int,
-    val rfidCardId: Int? = null,
-    val startTime: LocalDateTime = TimeUtil.getCurrentTime(),
-    val endTime: LocalDateTime? = null,
-    val startPower: Double,
-    val endPower: Double? = null,
-    val cost: Double? = null,
-    val status: ChargingSessionStatus,
-    val createdAt: LocalDateTime = TimeUtil.getCurrentTime()
+    val id: Int? = null, // 充电会话ID
+    val stationId: Int, // 充电桩ID
+    val userId: Int, // 用户ID
+    val startTime: LocalDateTime = TimeUtil.getCurrentTime(), // 开始时间
+    val endTime: LocalDateTime? = null, // 结束时间
+    val startPower: Double, // 开始电量
+    val endPower: Double? = null, // 结束电量
+    val cost: Double? = null, // 费用
+    val status: ChargingSessionStatus, // 会话状态
+    val createdAt: LocalDateTime = TimeUtil.getCurrentTime() // 创建时间
 )
 
 enum class ChargingSessionStatus {
@@ -28,17 +27,16 @@ enum class ChargingSessionStatus {
 }
 
 object ChargingSessions : Table() {
-    val id = integer("id").autoIncrement()
-    val stationId = integer("station_id") references ChargingStations.id
-    val userId = integer("user_id")
-    val rfidCardId = integer("rfid_card_id").nullable()
-    val startTime = datetime("start_time")
-    val endTime = datetime("end_time").nullable()
-    val startPower = double("start_power")
-    val endPower = double("end_power").nullable()
-    val cost = double("cost").nullable()
-    val status = varchar("status", length = 20)
-    val createdAt = datetime("created_at")
+    val id = integer("id").autoIncrement() // 充电会话ID
+    val stationId = integer("station_id") references ChargingStations.id // 充电桩ID
+    val userId = integer("user_id") // 用户ID
+    val startTime = datetime("start_time") // 开始时间
+    val endTime = datetime("end_time").nullable() // 结束时间
+    val startPower = double("start_power") // 开始电量
+    val endPower = double("end_power").nullable() // 结束电量
+    val cost = double("cost").nullable() // 费用
+    val status = varchar("status", length = 20) // 会话状态
+    val createdAt = datetime("created_at") // 创建时间
     
     override val primaryKey = PrimaryKey(id)
 }
