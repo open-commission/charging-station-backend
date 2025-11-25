@@ -16,8 +16,32 @@ import org.jetbrains.exposed.sql.transactions.transaction
 // 处理获取所有报警配置的逻辑
 suspend fun getAllAlarmConfigs(call: ApplicationCall) {
     try {
+        val id = call.request.queryParameters["id"]
+        val chargingStationId = call.request.queryParameters["chargingStationId"]
+        val field = call.request.queryParameters["field"]
+        val condition = call.request.queryParameters["condition"]
+        val isEnabled = call.request.queryParameters["isEnabled"]
+        val minThreshold = call.request.queryParameters["minThreshold"]?.toDoubleOrNull()
+        val maxThreshold = call.request.queryParameters["maxThreshold"]?.toDoubleOrNull()
+        
         val configs = transaction {
-            AlarmConfigs.selectAll().map { row ->
+            var query = AlarmConfigs.selectAll().where {
+                // ID精确匹配
+                (id?.toIntOrNull()?.let { AlarmConfigs.id eq it } ?: Op.TRUE) and
+                // 充电桩ID精确匹配
+                (chargingStationId?.toIntOrNull()?.let { AlarmConfigs.chargingStationId eq it } ?: Op.TRUE) and
+                // 字段类型精确匹配
+                (field?.let { AlarmConfigs.field eq it } ?: Op.TRUE) and
+                // 条件类型精确匹配
+                (condition?.let { AlarmConfigs.condition eq it } ?: Op.TRUE) and
+                // 是否启用精确匹配
+                (isEnabled?.toBooleanStrictOrNull()?.let { AlarmConfigs.isEnabled eq it } ?: Op.TRUE) and
+                // 阈值范围
+                (minThreshold?.let { AlarmConfigs.threshold greaterEq it } ?: Op.TRUE) and
+                (maxThreshold?.let { AlarmConfigs.threshold lessEq it } ?: Op.TRUE)
+            }
+            
+            query.map { row ->
                 AlarmConfig(
                     id = row[AlarmConfigs.id],
                     chargingStationId = row[AlarmConfigs.chargingStationId],
@@ -32,7 +56,7 @@ suspend fun getAllAlarmConfigs(call: ApplicationCall) {
         }
         call.respond(ResponseUtil.success(configs))
     } catch (e: Exception) {
-        call.respond(ResponseUtil.error<String>(500, "Failed to retrieve alarm configs"))
+        call.respond(ResponseUtil.error<String>(500, "Failed to retrieve alarm configs: ${e.message}"))
     }
 }
 

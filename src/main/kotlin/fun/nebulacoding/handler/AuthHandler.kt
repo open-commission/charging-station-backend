@@ -1,6 +1,7 @@
 package `fun`.nebulacoding.handler
 
 import `fun`.nebulacoding.schema.User
+import `fun`.nebulacoding.schema.UserRole
 import `fun`.nebulacoding.schema.Users
 import `fun`.nebulacoding.util.ResponseUtil
 import `fun`.nebulacoding.util.TimeUtil
@@ -88,6 +89,7 @@ suspend fun loginUser(call: ApplicationCall) {
                     email = row[Users.email],
                     phone = row[Users.phone],
                     fullName = row[Users.fullName],
+                    role = UserRole.valueOf(row[Users.role]),
                     balance = row[Users.balance],
                     createdAt = row[Users.createdAt],
                     updatedAt = row[Users.updatedAt]

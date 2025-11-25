@@ -10,13 +10,52 @@ import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.greaterEq
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.lessEq
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.like
 import org.jetbrains.exposed.sql.transactions.transaction
 
 // 处理获取所有充电桩的逻辑
 suspend fun getAllChargingStations(call: ApplicationCall) {
     try {
+        val id = call.request.queryParameters["id"]
+        val name = call.request.queryParameters["name"]
+        val location = call.request.queryParameters["location"]
+        val status = call.request.queryParameters["status"]
+        val minVoltage = call.request.queryParameters["minVoltage"]?.toDoubleOrNull()
+        val maxVoltage = call.request.queryParameters["maxVoltage"]?.toDoubleOrNull()
+        val minCurrent = call.request.queryParameters["minCurrent"]?.toDoubleOrNull()
+        val maxCurrent = call.request.queryParameters["maxCurrent"]?.toDoubleOrNull()
+        val minPower = call.request.queryParameters["minPower"]?.toDoubleOrNull()
+        val maxPower = call.request.queryParameters["maxPower"]?.toDoubleOrNull()
+        val minSmokeConcentration = call.request.queryParameters["minSmokeConcentration"]?.toDoubleOrNull()
+        val maxSmokeConcentration = call.request.queryParameters["maxSmokeConcentration"]?.toDoubleOrNull()
+        
         val stations = transaction {
-            ChargingStations.selectAll().map { row ->
+            var query = ChargingStations.selectAll().where {
+                // ID精确匹配
+                (id?.toIntOrNull()?.let { ChargingStations.id eq it } ?: Op.TRUE) and
+                // 名称模糊匹配
+                (name?.let { ChargingStations.name like "%$it%" } ?: Op.TRUE) and
+                // 位置模糊匹配
+                (location?.let { ChargingStations.location like "%$it%" } ?: Op.TRUE) and
+                // 状态精确匹配
+                (status?.let { ChargingStations.status eq it } ?: Op.TRUE) and
+                // 电压范围
+                (minVoltage?.let { ChargingStations.voltage greaterEq it } ?: Op.TRUE) and
+                (maxVoltage?.let { ChargingStations.voltage lessEq it } ?: Op.TRUE) and
+                // 电流范围
+                (minCurrent?.let { ChargingStations.current greaterEq it } ?: Op.TRUE) and
+                (maxCurrent?.let { ChargingStations.current lessEq it } ?: Op.TRUE) and
+                // 功率范围
+                (minPower?.let { ChargingStations.power greaterEq it } ?: Op.TRUE) and
+                (maxPower?.let { ChargingStations.power lessEq it } ?: Op.TRUE) and
+                // 烟雾浓度范围
+                (minSmokeConcentration?.let { ChargingStations.smokeConcentration greaterEq it } ?: Op.TRUE) and
+                (maxSmokeConcentration?.let { ChargingStations.smokeConcentration lessEq it } ?: Op.TRUE)
+            }
+            
+            query.map { row ->
                 ChargingStation(
                     id = row[ChargingStations.id],
                     name = row[ChargingStations.name],
@@ -34,7 +73,7 @@ suspend fun getAllChargingStations(call: ApplicationCall) {
         call.respond(ResponseUtil.success(stations))
     } catch (e: Exception) {
         e.printStackTrace()
-        call.respond(ResponseUtil.error<String>(500, "Failed to retrieve charging stations"))
+        call.respond(ResponseUtil.error<String>(500, "Failed to retrieve charging stations: ${e.message}"))
     }
 }
 

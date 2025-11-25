@@ -16,8 +16,37 @@ import org.jetbrains.exposed.sql.transactions.transaction
 // 处理获取所有报警记录的逻辑
 suspend fun getAllAlarmRecords(call: ApplicationCall) {
     try {
+        val id = call.request.queryParameters["id"]
+        val alarmConfigId = call.request.queryParameters["alarmConfigId"]
+        val chargingStationId = call.request.queryParameters["chargingStationId"]
+        val field = call.request.queryParameters["field"]
+        val status = call.request.queryParameters["status"]
+        val minThreshold = call.request.queryParameters["minThreshold"]?.toDoubleOrNull()
+        val maxThreshold = call.request.queryParameters["maxThreshold"]?.toDoubleOrNull()
+        val minDetectedValue = call.request.queryParameters["minDetectedValue"]?.toDoubleOrNull()
+        val maxDetectedValue = call.request.queryParameters["maxDetectedValue"]?.toDoubleOrNull()
+        
         val records = transaction {
-            AlarmRecords.selectAll().map { row ->
+            var query = AlarmRecords.selectAll().where {
+                // ID精确匹配
+                (id?.toIntOrNull()?.let { AlarmRecords.id eq it } ?: Op.TRUE) and
+                // 报警配置ID精确匹配
+                (alarmConfigId?.toIntOrNull()?.let { AlarmRecords.alarmConfigId eq it } ?: Op.TRUE) and
+                // 充电桩ID精确匹配
+                (chargingStationId?.toIntOrNull()?.let { AlarmRecords.chargingStationId eq it } ?: Op.TRUE) and
+                // 字段类型精确匹配
+                (field?.let { AlarmRecords.field eq it } ?: Op.TRUE) and
+                // 状态精确匹配
+                (status?.let { AlarmRecords.status eq it } ?: Op.TRUE) and
+                // 阈值范围
+                (minThreshold?.let { AlarmRecords.threshold greaterEq it } ?: Op.TRUE) and
+                (maxThreshold?.let { AlarmRecords.threshold lessEq it } ?: Op.TRUE) and
+                // 检测值范围
+                (minDetectedValue?.let { AlarmRecords.detectedValue greaterEq it } ?: Op.TRUE) and
+                (maxDetectedValue?.let { AlarmRecords.detectedValue lessEq it } ?: Op.TRUE)
+            }
+            
+            query.map { row ->
                 AlarmRecord(
                     id = row[AlarmRecords.id],
                     alarmConfigId = row[AlarmRecords.alarmConfigId],
@@ -35,7 +64,7 @@ suspend fun getAllAlarmRecords(call: ApplicationCall) {
         }
         call.respond(ResponseUtil.success(records))
     } catch (e: Exception) {
-        call.respond(ResponseUtil.error<String>(500, "Failed to retrieve alarm records"))
+        call.respond(ResponseUtil.error<String>(500, "Failed to retrieve alarm records: ${e.message}"))
     }
 }
 
