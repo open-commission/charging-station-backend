@@ -1,12 +1,6 @@
 package `fun`.nebulacoding
 
-import `fun`.nebulacoding.config.configureDatabases
-import `fun`.nebulacoding.config.configureHTTP
-import `fun`.nebulacoding.config.configureRabbitMQ
-import `fun`.nebulacoding.config.configureSecurity
-import `fun`.nebulacoding.config.configureSerialization
-import `fun`.nebulacoding.config.configureSockets
-import `fun`.nebulacoding.config.configureRouting
+import `fun`.nebulacoding.config.*
 import io.ktor.server.application.*
 
 fun main(args: Array<String>) {
@@ -20,5 +14,4 @@ fun Application.module() {
     configureDatabases()
     configureSockets()
     configureRouting()
-//    configureRabbitMQ()
 }

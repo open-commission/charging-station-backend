@@ -2,6 +2,7 @@ package `fun`.nebulacoding.schema
 
 import `fun`.nebulacoding.util.TimeUtil
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toKotlinLocalDateTime
 import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.kotlin.datetime.datetime
@@ -14,7 +15,7 @@ data class PaymentRecord(
     val amount: Double, // 金额
     val type: PaymentType, // 类型
     val description: String, // 描述
-    val createdAt: LocalDateTime = TimeUtil.getCurrentTime() // 创建时间
+    val createdAt: LocalDateTime = java.time.LocalDateTime.now().toKotlinLocalDateTime() // 创建时间
 )
 
 enum class PaymentType {

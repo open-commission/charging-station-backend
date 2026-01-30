@@ -4,11 +4,18 @@ ktor:
       - fun.nebulacoding.ApplicationKt.module
   deployment:
     port: 8080
+    ssl:
+      keyStore: build/distributions/keystore.jks
+      keyAlias: mykey
+      keyPassword: changeit
+      certificatePassword: changeit
 
-storage:
-  jdbc:
-#    url: jdbc:h2:mem:test;DB_CLOSE_DELAY=-1
-    url: jdbc:h2:./db;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE
-    driver: org.h2.Driver
-    user: sa
-    password: ""
+jwt:
+  audience: "jwt-audience"
+  issuer: "https://jwt-provider-domain/"
+  realm: "ktor sample app"
+  secret: "secret"
+
+sso:
+  auth_url: "http://localhost:8080/sso/auth"
+  client_id: "your_client_id"

@@ -8,9 +8,11 @@ import `fun`.nebulacoding.util.TimeUtil
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
+import kotlinx.datetime.toKotlinLocalDateTime
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.transactions.transaction
+import java.time.LocalDateTime
 
 // 处理获取所有用户的逻辑
 suspend fun getAllUsers(call: ApplicationCall) {
@@ -47,7 +49,7 @@ suspend fun getAllUsers(call: ApplicationCall) {
                 User(
                     id = row[Users.id],
                     username = row[Users.username],
-                    password = row[Users.password],
+                    uuid = row[Users.uuid],
                     email = row[Users.email],
                     phone = row[Users.phone],
                     fullName = row[Users.fullName],
@@ -71,7 +73,6 @@ suspend fun createUser(call: ApplicationCall) {
         val id = transaction {
             Users.insert {
                 it[username] = user.username
-                it[password] = user.password
                 it[email] = user.email
                 it[phone] = user.phone
                 it[fullName] = user.fullName
@@ -96,7 +97,7 @@ suspend fun getUserById(call: ApplicationCall) {
                 User(
                     id = row[Users.id],
                     username = row[Users.username],
-                    password = row[Users.password],
+                    uuid = row[Users.uuid],
                     email = row[Users.email],
                     phone = row[Users.phone],
                     fullName = row[Users.fullName],
@@ -126,13 +127,12 @@ suspend fun updateUser(call: ApplicationCall) {
         val updated = transaction {
             Users.update({ Users.id eq id }) {
                 it[username] = user.username
-                it[password] = user.password
                 it[email] = user.email
                 it[phone] = user.phone
                 it[fullName] = user.fullName
                 it[role] = user.role.name
                 it[balance] = user.balance
-                it[updatedAt] = TimeUtil.getCurrentTime()
+                it[updatedAt] = LocalDateTime.now().toKotlinLocalDateTime()
             } > 0
         }
         
@@ -173,7 +173,7 @@ suspend fun getUserByUsername(call: ApplicationCall) {
                 User(
                     id = row[Users.id],
                     username = row[Users.username],
-                    password = row[Users.password],
+                    uuid = row[Users.uuid],
                     email = row[Users.email],
                     phone = row[Users.phone],
                     fullName = row[Users.fullName],

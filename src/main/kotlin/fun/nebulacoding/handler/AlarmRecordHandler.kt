@@ -9,6 +9,7 @@ import `fun`.nebulacoding.util.TimeUtil
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
+import kotlinx.datetime.toKotlinLocalDateTime
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.transactions.transaction
@@ -132,7 +133,7 @@ suspend fun updateAlarmRecord(call: ApplicationCall) {
         val updated = transaction {
             AlarmRecords.update({ AlarmRecords.id eq id }) {
                 it[status] = record.status.name
-                it[processedTime] = record.processedTime ?: TimeUtil.getCurrentTime()
+                it[processedTime] = record.processedTime ?: TimeUtil.getCurrentTime().toKotlinLocalDateTime()
                 it[processResult] = record.processResult
             } > 0
         }

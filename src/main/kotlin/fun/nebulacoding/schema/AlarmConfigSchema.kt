@@ -1,7 +1,7 @@
 package `fun`.nebulacoding.schema
 
-import `fun`.nebulacoding.util.TimeUtil
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toKotlinLocalDateTime
 import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.kotlin.datetime.datetime
@@ -14,8 +14,8 @@ data class AlarmConfig(
     val condition: AlarmCondition, // 条件
     val threshold: Double, // 设定值
     val isEnabled: Boolean = true, // 是否启用
-    val createdAt: LocalDateTime = TimeUtil.getCurrentTime(), // 创建时间
-    val updatedAt: LocalDateTime = TimeUtil.getCurrentTime() // 更新时间
+    val createdAt: LocalDateTime = java.time.LocalDateTime.now().toKotlinLocalDateTime(), // 创建时间
+    val updatedAt: LocalDateTime = java.time.LocalDateTime.now().toKotlinLocalDateTime() // 更新时间
 )
 
 enum class AlarmField {

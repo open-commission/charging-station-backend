@@ -9,9 +9,11 @@ import `fun`.nebulacoding.util.TimeUtil
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
+import kotlinx.datetime.toKotlinLocalDateTime
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.transactions.transaction
+import java.time.LocalDateTime
 
 // 处理获取所有报警配置的逻辑
 suspend fun getAllAlarmConfigs(call: ApplicationCall) {
@@ -23,24 +25,24 @@ suspend fun getAllAlarmConfigs(call: ApplicationCall) {
         val isEnabled = call.request.queryParameters["isEnabled"]
         val minThreshold = call.request.queryParameters["minThreshold"]?.toDoubleOrNull()
         val maxThreshold = call.request.queryParameters["maxThreshold"]?.toDoubleOrNull()
-        
+
         val configs = transaction {
             var query = AlarmConfigs.selectAll().where {
                 // ID精确匹配
                 (id?.toIntOrNull()?.let { AlarmConfigs.id eq it } ?: Op.TRUE) and
-                // 充电桩ID精确匹配
-                (chargingStationId?.toIntOrNull()?.let { AlarmConfigs.chargingStationId eq it } ?: Op.TRUE) and
-                // 字段类型精确匹配
-                (field?.let { AlarmConfigs.field eq it } ?: Op.TRUE) and
-                // 条件类型精确匹配
-                (condition?.let { AlarmConfigs.condition eq it } ?: Op.TRUE) and
-                // 是否启用精确匹配
-                (isEnabled?.toBooleanStrictOrNull()?.let { AlarmConfigs.isEnabled eq it } ?: Op.TRUE) and
-                // 阈值范围
-                (minThreshold?.let { AlarmConfigs.threshold greaterEq it } ?: Op.TRUE) and
-                (maxThreshold?.let { AlarmConfigs.threshold lessEq it } ?: Op.TRUE)
+                        // 充电桩ID精确匹配
+                        (chargingStationId?.toIntOrNull()?.let { AlarmConfigs.chargingStationId eq it } ?: Op.TRUE) and
+                        // 字段类型精确匹配
+                        (field?.let { AlarmConfigs.field eq it } ?: Op.TRUE) and
+                        // 条件类型精确匹配
+                        (condition?.let { AlarmConfigs.condition eq it } ?: Op.TRUE) and
+                        // 是否启用精确匹配
+                        (isEnabled?.toBooleanStrictOrNull()?.let { AlarmConfigs.isEnabled eq it } ?: Op.TRUE) and
+                        // 阈值范围
+                        (minThreshold?.let { AlarmConfigs.threshold greaterEq it } ?: Op.TRUE) and
+                        (maxThreshold?.let { AlarmConfigs.threshold lessEq it } ?: Op.TRUE)
             }
-            
+
             query.map { row ->
                 AlarmConfig(
                     id = row[AlarmConfigs.id],
@@ -122,12 +124,12 @@ suspend fun updateAlarmConfig(call: ApplicationCall) {
                 it[condition] = config.condition.name
                 it[threshold] = config.threshold
                 it[isEnabled] = config.isEnabled
-                it[updatedAt] = TimeUtil.getCurrentTime()
+                it[updatedAt] = LocalDateTime.now().toKotlinLocalDateTime()
             } > 0
         }
 
         if (updated) {
-            call.respond(ResponseUtil.success<Map<String,Any>>(mapOf("message" to "Alarm config updated successfully")))
+            call.respond(ResponseUtil.success<Map<String, Any>>(mapOf("message" to "Alarm config updated successfully")))
         } else {
             call.respond(ResponseUtil.notFound<String>("Alarm config not found"))
         }
@@ -145,7 +147,7 @@ suspend fun deleteAlarmConfig(call: ApplicationCall) {
         }
 
         if (deleted) {
-            call.respond(ResponseUtil.success<Map<String,Any>>(mapOf("message" to "Alarm config deleted successfully")))
+            call.respond(ResponseUtil.success<Map<String, Any>>(mapOf("message" to "Alarm config deleted successfully")))
         } else {
             call.respond(ResponseUtil.notFound<String>("Alarm config not found"))
         }

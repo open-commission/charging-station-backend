@@ -1,17 +1,13 @@
 package `fun`.nebulacoding.util
 
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlinx.datetime.Clock
-import kotlin.time.ExperimentalTime
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 
 object TimeUtil {
-    @OptIn(ExperimentalTime::class)
     fun getCurrentTime(): LocalDateTime {
-        val currentMoment = Clock.System.now()
-        val datetimeInSystemZone = currentMoment.toLocalDateTime(TimeZone.currentSystemDefault())
-        return datetimeInSystemZone
+        val zoneId = ZoneId.systemDefault()
+        val currentTime = LocalDateTime.now(zoneId)
+        return currentTime
     }
 }

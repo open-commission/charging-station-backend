@@ -1,22 +1,26 @@
 package `fun`.nebulacoding.router
 
-import `fun`.nebulacoding.handler.loginUser
-import `fun`.nebulacoding.handler.registerUser
-import io.ktor.server.application.call
+import `fun`.nebulacoding.handler.*
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 
 fun Route.authRoutes() {
     route("/auth") {
-        // 用户注册
-        post("/register") {
-            registerUser(call)
+        // SSO认证入口
+        get("/sso") {
+            handleSsoAuth(call)
         }
         
-        // 用户登录
-        post("/login") {
-            loginUser(call)
+        // SSO回调处理
+        get("/sso/callback") {
+            handleSsoCallback(call)
+        }
+        
+        // 验证当前用户JWT
+        get("/current-user") {
+            validateJwtAndGetUser(call)
         }
     }
 }

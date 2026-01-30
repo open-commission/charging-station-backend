@@ -2,6 +2,7 @@ package `fun`.nebulacoding.schema
 
 import `fun`.nebulacoding.util.TimeUtil
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toKotlinLocalDateTime
 import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.kotlin.datetime.datetime
@@ -11,13 +12,13 @@ data class ChargingSession(
     val id: Int? = null, // 充电会话ID
     val stationId: Int, // 充电桩ID
     val userId: Int, // 用户ID
-    val startTime: LocalDateTime = TimeUtil.getCurrentTime(), // 开始时间
+    val startTime: LocalDateTime = java.time.LocalDateTime.now().toKotlinLocalDateTime(), // 开始时间
     val endTime: LocalDateTime? = null, // 结束时间
     val startPower: Double, // 开始电量
     val endPower: Double? = null, // 结束电量
     val cost: Double? = null, // 费用
     val status: ChargingSessionStatus, // 会话状态
-    val createdAt: LocalDateTime = TimeUtil.getCurrentTime() // 创建时间
+    val createdAt: LocalDateTime = java.time.LocalDateTime.now().toKotlinLocalDateTime() // 创建时间
 )
 
 enum class ChargingSessionStatus {

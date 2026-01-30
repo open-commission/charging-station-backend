@@ -3,6 +3,7 @@ package `fun`.nebulacoding.schema
 import `fun`.nebulacoding.util.TimeUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toKotlinLocalDateTime
 import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.kotlin.datetime.datetime
@@ -18,8 +19,8 @@ data class ChargingStation(
     val current: Double, // 电流
     val power: Double, // 功率
     val smokeConcentration: Double, // 烟雾浓度
-    val createdAt: LocalDateTime = TimeUtil.getCurrentTime(), // 创建时间
-    val updatedAt: LocalDateTime = TimeUtil.getCurrentTime() // 更新时间
+    val createdAt: LocalDateTime = java.time.LocalDateTime.now().toKotlinLocalDateTime(), // 创建时间
+    val updatedAt: LocalDateTime = java.time.LocalDateTime.now().toKotlinLocalDateTime() // 更新时间
 )
 
 enum class ChargingStationStatus {

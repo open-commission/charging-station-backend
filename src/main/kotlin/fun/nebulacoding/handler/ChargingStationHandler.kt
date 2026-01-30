@@ -8,12 +8,14 @@ import `fun`.nebulacoding.util.TimeUtil
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
+import kotlinx.datetime.toKotlinLocalDateTime
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.greaterEq
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.lessEq
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.like
 import org.jetbrains.exposed.sql.transactions.transaction
+import java.time.LocalDateTime
 
 // 处理获取所有充电桩的逻辑
 suspend fun getAllChargingStations(call: ApplicationCall) {
@@ -146,7 +148,7 @@ suspend fun updateChargingStation(call: ApplicationCall) {
                 it[current] = station.current
                 it[power] = station.power
                 it[smokeConcentration] = station.smokeConcentration
-                it[updatedAt] = TimeUtil.getCurrentTime()
+                it[updatedAt] = LocalDateTime.now().toKotlinLocalDateTime()
             } > 0
         }
 

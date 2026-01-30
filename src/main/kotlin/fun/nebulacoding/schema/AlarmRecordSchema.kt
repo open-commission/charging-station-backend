@@ -2,6 +2,7 @@ package `fun`.nebulacoding.schema
 
 import `fun`.nebulacoding.util.TimeUtil
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toKotlinLocalDateTime
 import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.kotlin.datetime.datetime
@@ -14,11 +15,11 @@ data class AlarmRecord(
     val field: AlarmField, // 报警字段
     val threshold: Double, // 设定值
     val detectedValue: Double, // 检测值
-    val alarmTime: LocalDateTime = TimeUtil.getCurrentTime(), // 报警时间
+    val alarmTime: LocalDateTime = java.time.LocalDateTime.now().toKotlinLocalDateTime(), // 报警时间
     val status: AlarmRecordStatus = AlarmRecordStatus.PENDING, // 处理状态
     val processedTime: LocalDateTime? = null, // 处理时间
     val processResult: String? = null, // 处理结果
-    val createdAt: LocalDateTime = TimeUtil.getCurrentTime() // 创建时间
+    val createdAt: LocalDateTime = java.time.LocalDateTime.now().toKotlinLocalDateTime() // 创建时间
 )
 
 enum class AlarmRecordStatus {
